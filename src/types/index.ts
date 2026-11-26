@@ -45,6 +45,13 @@ export interface Calendar {
   position: number
 }
 
+/** Một tháng có lịch — dùng cho màn "xoá theo tháng" trong Cài đặt. */
+export interface MonthUsage {
+  year: number
+  month: number
+  count: number
+}
+
 export interface ChecklistItem {
   id: string
   content: string

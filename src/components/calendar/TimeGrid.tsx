@@ -9,9 +9,11 @@
  *
  * Cử chỉ trên KHỐI sự kiện (khi truyền `onCopyEventTo`):
  *  - Ctrl + giữ chuột PHẢI rồi kéo sang vị trí khác trong lưới ->
- *    sao chép sự kiện tới đúng NGÀY + GIỜ thả chuột (bám nấc 30 phút,
- *    không bắt buộc giữ khung giờ gốc). Trong lúc kéo có khối "bóng mờ"
- *    xem trước ở vị trí đích, và menu chuột phải bị chặn.
+ *    sao chép sự kiện tới đúng NGÀY + GIỜ thả chuột (không bắt buộc giữ
+ *    khung giờ gốc). Nấc bám là 5 phút và được NEO theo phút lẻ của khối
+ *    gốc, nên khối 9:15 vẫn thả đúng 9:15 — không bị ép về 9:00 / 9:30.
+ *    Trong lúc kéo có khối "bóng mờ" xem trước ở vị trí đích, và menu
+ *    chuột phải bị chặn.
  *
  * Zoom (chỉ bật khi truyền `onZoomChange`):
  *  - Mức to nhất = 52px/giờ (kích thước mặc định ban đầu).
@@ -34,6 +36,8 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { formatTime, timeToMinutes } from '@/lib/date'
 import type { Occurrence } from '@/types'
+
+import { snapCopyStart } from './copySnap'
 
 const MAX_HOUR_HEIGHT = 52
 const TOTAL_HOURS = 24
@@ -98,11 +102,11 @@ interface CopyDragState {
   sourceStartMinutes: number
   /** Cột ngày con trỏ đang nằm trên; null khi kéo ra ngoài lưới. */
   targetDate: string | null
-  /** Giờ bắt đầu MỚI (đã snap 30 phút) tại cột đích; null khi ở ngoài lưới. */
+  /** Giờ bắt đầu MỚI tại cột đích; null khi ở ngoài lưới. */
   targetStartMinutes: number | null
   /** Thời lượng khối (phút) — giữ nguyên khi sao chép. */
   durationMinutes: number
-  /** Con trỏ đang "cắm" vào phút thứ mấy của khối khi bắt đầu kéo. */
+  /** Con trỏ đang "cắm" vào phút thứ mấy của khối khi bắt đầu kéo (phút thô). */
   grabOffsetMinutes: number
   pointerId: number
 }
@@ -351,10 +355,14 @@ export function TimeGrid({
     return col instanceof HTMLElement ? col : null
   }
 
-  /** Phút (đã snap 30') tại toạ độ con trỏ trong một cột ngày. */
-  function minutesInColumn(clientY: number, column: HTMLElement): number {
+  /**
+   * Phút THÔ (chưa làm tròn) tại toạ độ con trỏ. Dùng cho kéo sao chép để
+   * không mất phút lẻ của khối gốc (9:15) trước khi bám nấc.
+   */
+  function rawMinutesInColumn(clientY: number, column: HTMLElement): number {
     const rect = column.getBoundingClientRect()
-    return snapMinutes(((clientY - rect.top) / hourHeight) * 60)
+    const raw = ((clientY - rect.top) / hourHeight) * 60
+    return Math.min(TOTAL_HOURS * 60, Math.max(0, raw))
   }
 
   function handleBlockPointerDown(
@@ -373,10 +381,14 @@ export function TimeGrid({
       // bỏ qua — vẫn kéo được, chỉ kém chính xác khi ra ngoài khối
     }
     // Con trỏ "cắm" vào phút thứ mấy của khối — giữ nguyên khi kéo
-    // để bóng mờ không bị nhảy lên đầu khối.
+    // để bóng mờ không bị nhảy lên đầu khối. Dùng phút THÔ để không mất
+    // phần lẻ (khối 9:15 kéo từ 9:15 phải ra offset 0, không phải 15').
     const column = event.currentTarget.closest('[data-day-column]')
     const grabOffsetMinutes = column
-      ? Math.max(0, minutesInColumn(event.clientY, column as HTMLElement) - block.startMinutes)
+      ? Math.max(
+          0,
+          rawMinutesInColumn(event.clientY, column as HTMLElement) - block.startMinutes,
+        )
       : 0
     setCopyDrag({
       occurrence: block.occurrence,
@@ -384,7 +396,9 @@ export function TimeGrid({
       sourceStartMinutes: block.startMinutes,
       targetDate: null,
       targetStartMinutes: null,
-      durationMinutes: Math.max(SNAP_MINUTES, block.endMinutes - block.startMinutes),
+      // Thời lượng thật của khối, không làm tròn: khối 9:15–9:35 sao chép
+      // phải vẫn dài 20 phút (chỉ dùng để vẽ bóng mờ xem trước).
+      durationMinutes: Math.max(1, block.endMinutes - block.startMinutes),
       grabOffsetMinutes,
       pointerId: event.pointerId,
     })
@@ -400,11 +414,10 @@ export function TimeGrid({
     const date = column.dataset.dayColumn
     if (!date) return null
     if (!copyDrag) return null
-    const raw = minutesInColumn(clientY, column) - copyDrag.grabOffsetMinutes
-    const startMinutes = Math.min(
-      TOTAL_HOURS * 60 - SNAP_MINUTES,
-      Math.max(0, snapMinutes(raw)),
-    )
+    // Phút thô (chưa làm tròn) để không nuốt mất phút lẻ của khối gốc;
+    // việc bám nấc nằm trong `snapCopyStart` (neo theo phút gốc).
+    const rawStart = rawMinutesInColumn(clientY, column) - copyDrag.grabOffsetMinutes
+    const startMinutes = snapCopyStart(rawStart, copyDrag.sourceStartMinutes)
     return { date, startMinutes }
   }
 

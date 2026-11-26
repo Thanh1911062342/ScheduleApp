@@ -27,6 +27,7 @@ export const calendarQueryKeys = {
 
   event: (id: string) => ['events', 'detail', id] as const,
   deleted: () => ['events', 'deleted'] as const,
+  monthUsage: () => ['events', 'months'] as const,
   search: (q: string) => ['search', q] as const,
 }
 

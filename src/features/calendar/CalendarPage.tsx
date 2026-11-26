@@ -164,7 +164,8 @@ export function CalendarPage() {
   /**
    * Sao chép sự kiện sang ngày/giờ khác — kích hoạt bằng Ctrl + giữ chuột
    * phải rồi kéo khối sự kiện trên timeline tới vị trí đích (bất kỳ cột
-   * ngày nào, bất kỳ khung giờ nào, bám nấc 30 phút).
+   * ngày nào, bất kỳ khung giờ nào; nấc bám 5 phút neo theo phút gốc nên
+   * khối 9:15 vẫn thả lại đúng 9:15).
    *
    * Lấy chi tiết sự kiện gốc (để chép cả checklist), giữ nguyên thời lượng,
    * dịch ngày/giờ bắt đầu theo chỗ thả rồi tạo bản mới.
@@ -181,18 +182,28 @@ export function CalendarPage() {
     try {
       const source = await eventsApi.get(occurrence.event_id)
       const startDate = toDateString(addDays(fromDateString(source.start_date), dayDelta))
-      const endDate = toDateString(addDays(fromDateString(source.end_date), dayDelta))
+      let endDate = toDateString(addDays(fromDateString(source.end_date), dayDelta))
 
-      // Sự kiện có giờ + đích có giờ cụ thể: dịch giờ bắt đầu, giữ thời lượng.
+      // Sự kiện có giờ + đích có giờ cụ thể: dịch giờ bắt đầu, giữ NGUYÊN
+      // thời lượng thật (kể cả khối ngắn 15–20 phút hay khối qua nửa đêm).
       let startTime = source.start_time
       let endTime = source.end_time
       if (!source.is_all_day && startMinutes != null && source.start_time) {
         const sourceStart = timeToMinutes(source.start_time) ?? 0
         const sourceEnd = timeToMinutes(source.end_time) ?? sourceStart + 60
-        const newStart = startMinutes
-        const newEnd = newStart + Math.max(30, sourceEnd - sourceStart)
-        startTime = minutesToTimeString(newStart)
-        endTime = minutesToTimeString(newEnd)
+        const spanDays = differenceInCalendarDays(
+          fromDateString(source.end_date),
+          fromDateString(source.start_date),
+        )
+        // Thời lượng tính cả phần chạy sang các ngày sau.
+        const durationMinutes = Math.max(1, spanDays * 1440 + (sourceEnd - sourceStart))
+        const totalEnd = startMinutes + durationMinutes
+        const extraDays = Math.floor(totalEnd / 1440)
+        const endMinutes = totalEnd % 1440
+
+        startTime = minutesToTimeString(startMinutes)
+        endTime = minutesToTimeString(endMinutes)
+        endDate = toDateString(addDays(fromDateString(startDate), extraDays))
       }
 
       await eventsApi.create({

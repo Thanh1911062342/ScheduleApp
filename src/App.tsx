@@ -1,6 +1,6 @@
 /** Ứng dụng gốc: providers, router, cổng xác thực. */
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -9,6 +9,7 @@ import { CalendarPage } from '@/features/calendar/CalendarPage'
 import { AuthPage } from '@/features/auth/AuthPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ApiRequestError } from '@/lib/api'
+import { NAVIGATE_EVENT } from '@/lib/router'
 import { useAuthStore } from '@/stores/authStore'
 
 const queryClient = new QueryClient({
@@ -30,7 +31,21 @@ const queryClient = new QueryClient({
 
 /** Định tuyến đơn giản dựa trên đường dẫn — tránh phụ thuộc router cho 3 route. */
 function usePathname(): string {
-  return window.location.pathname
+  const [path, setPath] = useState(() => window.location.pathname)
+
+  useEffect(() => {
+    function update() {
+      setPath(window.location.pathname)
+    }
+    window.addEventListener('popstate', update)
+    window.addEventListener(NAVIGATE_EVENT, update)
+    return () => {
+      window.removeEventListener('popstate', update)
+      window.removeEventListener(NAVIGATE_EVENT, update)
+    }
+  }, [])
+
+  return path
 }
 
 function Routes() {
@@ -38,6 +53,8 @@ function Routes() {
   const user = useAuthStore((s) => s.user)
   const ready = useAuthStore((s) => s.ready)
   const restore = useAuthStore((s) => s.restore)
+  // Hook phải chạy trước mọi early return, kể cả lúc chưa đăng nhập.
+  const path = usePathname()
 
   // Khôi phục phiên từ token đã lưu, một lần khi khởi động.
   useEffect(() => {
@@ -56,7 +73,6 @@ function Routes() {
     return <AuthPage />
   }
 
-  const path = usePathname()
   if (path.startsWith('/settings')) {
     return <SettingsPage />
   }

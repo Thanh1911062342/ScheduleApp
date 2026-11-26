@@ -22,6 +22,7 @@ import type {
   EventItem,
   EventUpdatePayload,
   LoginPayload,
+  MonthUsage,
   MovePayload,
   Occurrence,
   RecurrenceScope,
@@ -330,6 +331,26 @@ export const eventsApi = {
   async listDeleted(): Promise<EventItem[]> {
     const { data } = await http.get<{ items: EventItem[] }>('/events/deleted')
     return data.items
+  },
+
+  /** Các tháng có lịch + tổng số mục mỗi tháng (màn xoá trong Cài đặt). */
+  async listMonthUsage(): Promise<MonthUsage[]> {
+    const { data } = await http.get<{ items: MonthUsage[] }>('/events/months')
+    return data.items
+  },
+
+  /** Xoá mọi mục của một tháng. */
+  async deleteMonth(year: number, month: number): Promise<number> {
+    const { data } = await http.delete<{ deleted: number }>('/events/months', {
+      data: { year, month },
+    })
+    return data.deleted
+  },
+
+  /** Đưa toàn bộ lịch vào thùng rác. */
+  async deleteAll(): Promise<number> {
+    const { data } = await http.delete<{ deleted: number }>('/events/all')
+    return data.deleted
   },
 
   async move(id: string, payload: MovePayload): Promise<EventItem> {

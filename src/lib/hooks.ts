@@ -238,6 +238,37 @@ export function useDeletedEvents(enabled: boolean) {
   })
 }
 
+// --- Xoá theo tháng (màn Cài đặt) -------------------------------------------
+
+export function useMonthUsage(enabled: boolean) {
+  return useQuery({
+    queryKey: calendarQueryKeys.monthUsage(),
+    queryFn: eventsApi.listMonthUsage,
+    enabled,
+  })
+}
+
+export function useDeleteMonth() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ year, month }: { year: number; month: number }) =>
+      eventsApi.deleteMonth(year, month),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
+export function useDeleteAllEvents() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => eventsApi.deleteAll(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
 // --- Checklist ---------------------------------------------------------------
 
 export function useAddChecklistItem() {

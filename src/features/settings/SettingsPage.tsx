@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MonthDeleteDialog } from '@/components/settings/MonthDeleteDialog'
 import { Button } from '@/components/ui/Button'
 import { ColorSwatches, Field, Input, SegmentedControl } from '@/components/ui/Field'
 import { cn } from '@/lib/cn'
@@ -59,6 +60,8 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordOk, setPasswordOk] = useState(false)
+
+  const [monthDeleteOpen, setMonthDeleteOpen] = useState(false)
 
   // Đồng bộ khi user tải xong (lần đầu render có thể chưa có user).
   useEffect(() => {
@@ -277,6 +280,16 @@ export function SettingsPage() {
           </div>
         </Section>
 
+        {/* Xoá lịch theo tháng */}
+        <Section title={t('settings.dataTitle')} hint={t('settings.dataHint')}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-mini text-[var(--color-ink-soft)]">{t('settings.deleteMonths')}</p>
+            <Button variant="danger" onClick={() => setMonthDeleteOpen(true)}>
+              {t('settings.deleteMonthsOpen')}
+            </Button>
+          </div>
+        </Section>
+
         {/* Bảo mật */}
         <Section title={t('settings.security')}>
           <Field label={t('settings.currentPassword')}>
@@ -315,6 +328,8 @@ export function SettingsPage() {
           ) : null}
         </Section>
       </div>
+
+      <MonthDeleteDialog open={monthDeleteOpen} onClose={() => setMonthDeleteOpen(false)} />
     </div>
   )
 }
