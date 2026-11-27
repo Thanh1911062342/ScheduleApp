@@ -163,6 +163,21 @@
     "willCreate": "Will create {{count}} items",
     "noDays": "No days left after skipping weekends"
   },
+  "range": {
+    "button": "Pick a date range",
+    "title": "Create events for a date range",
+    "from": "From",
+    "to": "To",
+    "days": "{{count}} days",
+    "willCreate": "Will create {{count}} items",
+    "repeat": "Repeat this range",
+    "repeatHint": "Merges consecutive days into one recurring series — e.g. 5 days in a row every week, instead of 5 separate items.",
+    "runs": "{{count}} consecutive block(s)",
+    "timesHint": "These times apply to every day in the range.",
+    "invalidRange": "End date must be after the start date",
+    "noDays": "No days left after skipping weekends",
+    "created": "Events created for {{count}} days"
+  },
   "day": {
     "panelTitle": "Day details",
     "noEvents": "Nothing scheduled",

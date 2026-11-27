@@ -9,6 +9,7 @@
 import {
   addDays,
   addMonths,
+  differenceInCalendarDays,
   eachDayOfInterval,
   endOfMonth,
   format,
@@ -165,6 +166,23 @@ export function normalizeRange(a: Date, b: Date): { start: Date; end: Date } {
 
 export function countDaysInRange(start: Date, end: Date, skipWeekends: boolean): number {
   return daysBetween(start, end).filter((d) => !skipWeekends || !isWeekend(d)).length
+}
+
+/**
+ * Gom danh sách ngày thành các CỤM LIỀN NHAU (theo ngày lịch, đã sắp xếp).
+ *
+ * Dùng để tính trước "khoảng 5 ngày liền sẽ thành MỘT chuỗi lặp": bỏ cuối tuần
+ * ra khỏi T2..CN thì còn đúng một cụm T2–T6; bỏ thêm thứ Tư thì thành hai cụm.
+ * Khớp `_consecutive_runs` bên backend để con số xem trước không sai.
+ */
+export function consecutiveRuns(days: Date[]): { start: Date; end: Date }[] {
+  const runs: { start: Date; end: Date }[] = []
+  for (const day of [...days].sort((a, b) => a.getTime() - b.getTime())) {
+    const last = runs[runs.length - 1]
+    if (last && differenceInCalendarDays(day, last.end) === 1) last.end = day
+    else runs.push({ start: day, end: day })
+  }
+  return runs
 }
 
 /** Dịch con trỏ theo đơn vị của chế độ xem: tháng / tuần / ngày. */

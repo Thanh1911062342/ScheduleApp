@@ -57,6 +57,11 @@ interface CalendarUiState {
   selection: { start: DateString; end: DateString } | null
   setSelection: (range: { start: DateString; end: DateString } | null) => void
 
+  /** Popup "Chọn khoảng ngày" — mở từ thanh công cụ, không cần kéo chuột. */
+  rangeDialogOpen: boolean
+  openRangeDialog: () => void
+  closeRangeDialog: () => void
+
   // Hỏi phạm vi khi sửa/xoá sự kiện lặp
   scopePrompt: {
     action: 'edit' | 'delete'
@@ -168,6 +173,11 @@ export const useCalendarUi = create<CalendarUiState>((set, get) => ({
 
   selection: null,
   setSelection: (range) => set({ selection: range }),
+
+  rangeDialogOpen: false,
+  // Mở khoảng ngày thì đóng các popup khác để không chồng lớp.
+  openRangeDialog: () => set({ rangeDialogOpen: true, selectedDate: null, draft: null, selection: null }),
+  closeRangeDialog: () => set({ rangeDialogOpen: false }),
 
   scopePrompt: null,
   askScope: (action, occurrence) =>

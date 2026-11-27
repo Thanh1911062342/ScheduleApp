@@ -27,6 +27,7 @@ export function TopBar({ calendars }: TopBarProps) {
   const setLocale = useAuthStore((s) => s.setLocale)
   const logout = useAuthStore((s) => s.logout)
   const setSearchOpen = useCalendarUi((s) => s.setSearchOpen)
+  const openRangeDialog = useCalendarUi((s) => s.openRangeDialog)
 
   const weekStart = user?.week_start ?? 1
   const title = formatCursorTitle(cursor, view, weekStart)
@@ -166,6 +167,40 @@ export function TopBar({ calendars }: TopBarProps) {
           </>
         ) : null}
       </div>
+
+      {/* Tạo lịch cho khoảng ngày tuỳ ý (4 ngày, 5 ngày, 10 ngày…) */}
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={openRangeDialog}
+        aria-label={t('range.button')}
+        title={t('range.button')}
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect
+            x="1.75"
+            y="3.25"
+            width="12.5"
+            height="11"
+            rx="2"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path d="M1.75 6.75h12.5" stroke="currentColor" strokeWidth="1.4" />
+          <path
+            d="M4.5 1.75v3M11.5 1.75v3"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M5.25 9.5h2.5M5.25 11.75h5.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      </Button>
 
       {/* Tìm kiếm */}
       <Button

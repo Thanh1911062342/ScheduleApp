@@ -163,6 +163,21 @@
     "willCreate": "Sẽ tạo {{count}} mục",
     "noDays": "Không còn ngày nào sau khi bỏ cuối tuần"
   },
+  "range": {
+    "button": "Chọn khoảng ngày",
+    "title": "Tạo lịch cho khoảng ngày",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "days": "{{count}} ngày",
+    "willCreate": "Sẽ tạo {{count}} mục",
+    "repeat": "Lặp lại khoảng này",
+    "repeatHint": "Gom các ngày liền nhau thành một chuỗi lặp — ví dụ mỗi tuần học 5 ngày liền, thay vì 5 mục rời.",
+    "runs": "Gồm {{count}} cụm liền nhau",
+    "timesHint": "Giờ áp dụng cho mọi ngày trong khoảng.",
+    "invalidRange": "Ngày kết thúc phải sau ngày bắt đầu",
+    "noDays": "Không còn ngày nào sau khi bỏ cuối tuần",
+    "created": "Đã tạo lịch cho {{count}} ngày"
+  },
   "day": {
     "panelTitle": "Chi tiết ngày",
     "noEvents": "Ngày này chưa có gì",

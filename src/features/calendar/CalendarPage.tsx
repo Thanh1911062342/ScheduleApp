@@ -13,6 +13,7 @@ import { BulkCreatePopup } from '@/components/calendar/BulkCreatePopup'
 import { DayPanel } from '@/components/calendar/DayPanel'
 import { DayView } from '@/components/calendar/DayView'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
+import { RangeCreateDialog } from '@/components/calendar/RangeCreateDialog'
 import { RecurrenceScopeDialog } from '@/components/calendar/RecurrenceScopeDialog'
 import { SearchOverlay } from '@/components/calendar/SearchOverlay'
 import { TopBar } from '@/components/calendar/TopBar'
@@ -57,6 +58,7 @@ export function CalendarPage() {
     selectedDate,
     draft,
     selection,
+    rangeDialogOpen,
     openDay,
     closeDay,
     closeDraft,
@@ -303,6 +305,11 @@ export function CalendarPage() {
           calendars={calendars}
           onClose={() => setSelection(null)}
         />
+      ) : null}
+
+      {/* Popup "Chọn khoảng ngày" mở từ thanh công cụ */}
+      {rangeDialogOpen && calendars.length > 0 ? (
+        <RangeCreateDialog calendars={calendars} />
       ) : null}
 
       <RecurrenceScopeDialog />

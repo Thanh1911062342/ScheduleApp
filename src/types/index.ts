@@ -178,6 +178,12 @@ export interface EventBulkPayload {
   description?: string | null
   location?: string | null
   checklist?: string[]
+  /**
+   * Chỉ có nghĩa ở `mode: 'per_day'`: gộp các ngày liền nhau trong khoảng đã
+   * chọn thành MỘT chuỗi lặp (vd "mỗi tuần học 5 ngày liền") thay vì N bản ghi
+   * rời. Bỏ trống `count`/`until_date` thì chuỗi dừng sau một lần lặp.
+   */
+  recurrence?: Recurrence | null
 }
 
 export interface MovePayload {
