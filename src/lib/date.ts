@@ -114,6 +114,21 @@ export function weekdayLongLabel(weekStart: number, index: number): string {
   return rotateByWeekStart(labels, weekStart)[index] ?? ''
 }
 
+/** Vị trí của một ngày trong tuần đã xoay theo `weekStart` (0..6). */
+function weekdayIndex(date: Date, weekStart: number): number {
+  return (date.getDay() - weekStart + 7) % 7
+}
+
+/** Tên thứ viết tắt của MỘT ngày cụ thể — dùng cho khung xem tuỳ chọn. */
+export function weekdayShortFor(date: Date, weekStart: number): string {
+  return weekdayLabels(weekStart)[weekdayIndex(date, weekStart)] ?? ''
+}
+
+/** Tên thứ đầy đủ của MỘT ngày cụ thể — dùng cho danh sách agenda. */
+export function weekdayLongFor(date: Date, weekStart: number): string {
+  return weekdayLongLabel(weekStart, weekdayIndex(date, weekStart))
+}
+
 /** Xoay mảng 7 phần tử (T2..CN) theo ngày bắt đầu tuần: 1 = T2, 0 = CN. */
 function rotateByWeekStart<T>(items: T[], weekStart: number): T[] {
   if (weekStart === 0) {
@@ -168,21 +183,9 @@ export function countDaysInRange(start: Date, end: Date, skipWeekends: boolean):
   return daysBetween(start, end).filter((d) => !skipWeekends || !isWeekend(d)).length
 }
 
-/**
- * Gom danh sách ngày thành các CỤM LIỀN NHAU (theo ngày lịch, đã sắp xếp).
- *
- * Dùng để tính trước "khoảng 5 ngày liền sẽ thành MỘT chuỗi lặp": bỏ cuối tuần
- * ra khỏi T2..CN thì còn đúng một cụm T2–T6; bỏ thêm thứ Tư thì thành hai cụm.
- * Khớp `_consecutive_runs` bên backend để con số xem trước không sai.
- */
-export function consecutiveRuns(days: Date[]): { start: Date; end: Date }[] {
-  const runs: { start: Date; end: Date }[] = []
-  for (const day of [...days].sort((a, b) => a.getTime() - b.getTime())) {
-    const last = runs[runs.length - 1]
-    if (last && differenceInCalendarDays(day, last.end) === 1) last.end = day
-    else runs.push({ start: day, end: day })
-  }
-  return runs
+/** Số ngày của khoảng, tính cả hai đầu: 23/11..27/11 -> 5. */
+export function countDaysBetween(start: DateString, end: DateString): number {
+  return differenceInCalendarDays(fromDateString(end), fromDateString(start)) + 1
 }
 
 /** Dịch con trỏ theo đơn vị của chế độ xem: tháng / tuần / ngày. */
@@ -214,7 +217,7 @@ export function formatCursorTitle(
   return formatRangeLabel(days[0], days[6])
 }
 
-/** Nhãn khoảng ngày cho popup tạo hàng loạt: "19/10 – 25/10/2026". */
+/** Nhãn khoảng ngày: "19/10 – 25/10/2026" (gộp tháng khi cùng tháng). */
 export function formatRangeLabel(start: Date, end: Date): string {
   const locale = currentDateLocale()
   if (isSameMonth(start, end)) {

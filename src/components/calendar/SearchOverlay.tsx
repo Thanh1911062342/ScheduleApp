@@ -6,15 +6,18 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
-import { formatFullDate, formatTime } from '@/lib/date'
+import { formatFullDate, formatTime, toDateString } from '@/lib/date'
 import { useSearch } from '@/lib/hooks'
 import { useCalendarUi } from '@/stores/calendarUiStore'
+import { useSavedRanges } from '@/stores/savedRangesStore'
 
 export function SearchOverlay() {
   const { t } = useTranslation()
   const open = useCalendarUi((s) => s.searchOpen)
   const setOpen = useCalendarUi((s) => s.setSearchOpen)
   const setCursor = useCalendarUi((s) => s.setCursor)
+  const activeRange = useSavedRanges((s) => s.active)
+  const moveRangeTo = useSavedRanges((s) => s.moveTo)
   const openEdit = useCalendarUi((s) => s.openEdit)
 
   const [term, setTerm] = useState('')
@@ -115,7 +118,14 @@ export function SearchOverlay() {
                   key={occ.occurrence_key}
                   type="button"
                   onClick={() => {
-                    setCursor(new Date(`${occ.occurrence_date}T00:00:00`))
+                    const date = new Date(`${occ.occurrence_date}T00:00:00`)
+                    if (activeRange) {
+                      // Đang xem theo khoảng: dời cả cửa sổ tới ngày này để
+                      // sự kiện hiện ra, giữ nguyên độ dài khoảng.
+                      moveRangeTo(toDateString(date))
+                    } else {
+                      setCursor(date)
+                    }
                     openEdit(occ)
                     setOpen(false)
                   }}

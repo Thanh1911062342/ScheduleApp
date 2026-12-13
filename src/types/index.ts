@@ -13,8 +13,7 @@ export type RepeatFreq = 'DAILY' | 'WEEKLY' | 'MONTHLY'
 export type RecurrenceScope = 'this' | 'following' | 'all'
 export type BulkMode = 'per_day' | 'span'
 
-/** `YYYY-MM-DD` */
-export type DateString = string
+/** `YYYY-MM-DD` */export type DateString = string
 /** `HH:mm:ss` hoặc `HH:mm` */
 export type TimeString = string
 
@@ -178,12 +177,6 @@ export interface EventBulkPayload {
   description?: string | null
   location?: string | null
   checklist?: string[]
-  /**
-   * Chỉ có nghĩa ở `mode: 'per_day'`: gộp các ngày liền nhau trong khoảng đã
-   * chọn thành MỘT chuỗi lặp (vd "mỗi tuần học 5 ngày liền") thay vì N bản ghi
-   * rời. Bỏ trống `count`/`until_date` thì chuỗi dừng sau một lần lặp.
-   */
-  recurrence?: Recurrence | null
 }
 
 export interface MovePayload {

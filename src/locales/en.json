@@ -164,19 +164,22 @@
     "noDays": "No days left after skipping weekends"
   },
   "range": {
-    "button": "Pick a date range",
-    "title": "Create events for a date range",
+    "button": "Date range",
+    "title": "Date range to view",
+    "setHint": "Pick a range to view — like “week”, but any length.",
     "from": "From",
     "to": "To",
     "days": "{{count}} days",
-    "willCreate": "Will create {{count}} items",
-    "repeat": "Repeat this range",
-    "repeatHint": "Merges consecutive days into one recurring series — e.g. 5 days in a row every week, instead of 5 separate items.",
-    "runs": "{{count}} consecutive block(s)",
-    "timesHint": "These times apply to every day in the range.",
+    "namePlaceholder": "Nickname (optional)",
+    "save": "Save",
+    "savedTitle": "Saved ranges",
+    "empty": "No saved ranges yet",
+    "exit": "Exit range view",
+    "delete": "Remove range from list",
+    "deleteHint": "Removing a range only drops the shortcut — the events inside stay put.",
     "invalidRange": "End date must be after the start date",
-    "noDays": "No days left after skipping weekends",
-    "created": "Events created for {{count}} days"
+    "savedToast": "Saved range {{range}}",
+    "deletedToast": "Range removed from the list (events kept)"
   },
   "day": {
     "panelTitle": "Day details",

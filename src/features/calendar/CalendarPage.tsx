@@ -13,7 +13,7 @@ import { BulkCreatePopup } from '@/components/calendar/BulkCreatePopup'
 import { DayPanel } from '@/components/calendar/DayPanel'
 import { DayView } from '@/components/calendar/DayView'
 import { MonthGrid } from '@/components/calendar/MonthGrid'
-import { RangeCreateDialog } from '@/components/calendar/RangeCreateDialog'
+import { RangeView } from '@/components/calendar/RangeView'
 import { RecurrenceScopeDialog } from '@/components/calendar/RecurrenceScopeDialog'
 import { SearchOverlay } from '@/components/calendar/SearchOverlay'
 import { TopBar } from '@/components/calendar/TopBar'
@@ -21,6 +21,7 @@ import { WeekView } from '@/components/calendar/WeekView'
 import { EventForm } from '@/components/event/EventForm'
 import { Button } from '@/components/ui/Button'
 import {
+  countDaysBetween,
   formatFullDate,
   fromDateString,
   monthGridRange,
@@ -36,6 +37,7 @@ import { eventsApi } from '@/lib/api'
 import { useCalendars, useOccurrences, useOccurrencesByDate } from '@/lib/hooks'
 import { useAuthStore } from '@/stores/authStore'
 import { useCalendarUi } from '@/stores/calendarUiStore'
+import { useSavedRanges } from '@/stores/savedRangesStore'
 import type { Occurrence, TimeString } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -58,7 +60,6 @@ export function CalendarPage() {
     selectedDate,
     draft,
     selection,
-    rangeDialogOpen,
     openDay,
     closeDay,
     closeDraft,
@@ -67,10 +68,12 @@ export function CalendarPage() {
     openCreateRange,
     setSelection,
     setSearchOpen,
+    setView,
     syncCalendars,
     pushToast,
   } = useCalendarUi()
 
+  const activeRange = useSavedRanges((s) => s.active)
   const calendarsQuery = useCalendars()
   const calendars = calendarsQuery.data ?? []
 
@@ -88,6 +91,9 @@ export function CalendarPage() {
    * kề cũng có dữ liệu — nếu không, ô cuối tháng sẽ trống trơn.
    */
   const dateWindow = useMemo(() => {
+    if (view === 'range' && activeRange) {
+      return { start: fromDateString(activeRange.start), end: fromDateString(activeRange.end) }
+    }
     if (view === 'month') return monthGridRange(cursor, weekStart)
     if (view === 'week') {
       const days = weekDays(cursor, weekStart)
@@ -97,7 +103,19 @@ export function CalendarPage() {
     void start
     void end
     return { start: cursor, end: cursor }
-  }, [view, cursor, weekStart])
+  }, [view, cursor, weekStart, activeRange])
+
+  // Độ dài cửa sổ "khoảng ngày" đang bật (0 khi không xem theo khoảng).
+  const rangeDayCount = useMemo(
+    () => (activeRange ? countDaysBetween(activeRange.start, activeRange.end) : 0),
+    [activeRange],
+  )
+
+  // `view` là 'range' nhưng khoảng đã bị đóng (ví dụ xoá mục đang xem ở nơi
+  // khác) -> quay về tháng thay vì rơi vào khung ngày một ô.
+  useEffect(() => {
+    if (view === 'range' && !activeRange) setView('month')
+  }, [view, activeRange, setView])
 
   const query = useMemo(() => {
     const visibleIds = calendars
@@ -117,10 +135,10 @@ export function CalendarPage() {
     dateWindow.end,
   )
 
-  // Tắt panel ngày khi đổi chế độ xem hoặc đổi tháng cho khỏi rối.
+  // Tắt panel ngày khi đổi chế độ xem, đổi tháng hay đổi khung khoảng.
   useEffect(() => {
     closeDay()
-  }, [view, cursor, closeDay])
+  }, [view, cursor, activeRange, closeDay])
 
   // Phím tắt Ctrl+K / Cmd+K để mở tìm kiếm.
   useEffect(() => {
@@ -258,6 +276,18 @@ export function CalendarPage() {
               onTap={openDay}
               onSelectRange={handleSelectRange}
             />
+          ) : view === 'range' && activeRange ? (
+            <RangeView
+              cursor={fromDateString(activeRange.start)}
+              dayCount={rangeDayCount}
+              weekStart={weekStart}
+              occurrencesByDate={occurrencesByDate}
+              onOpenDay={openDay}
+              onOpenEvent={openEdit}
+              onAddForDay={openCreate}
+              onCreateRange={openCreateRange}
+              onCopyEventTo={handleCopyEventTo}
+            />
           ) : view === 'week' ? (
             <WeekView
               cursor={cursor}
@@ -305,11 +335,6 @@ export function CalendarPage() {
           calendars={calendars}
           onClose={() => setSelection(null)}
         />
-      ) : null}
-
-      {/* Popup "Chọn khoảng ngày" mở từ thanh công cụ */}
-      {rangeDialogOpen && calendars.length > 0 ? (
-        <RangeCreateDialog calendars={calendars} />
       ) : null}
 
       <RecurrenceScopeDialog />

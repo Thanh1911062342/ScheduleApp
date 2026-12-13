@@ -164,19 +164,22 @@
     "noDays": "Không còn ngày nào sau khi bỏ cuối tuần"
   },
   "range": {
-    "button": "Chọn khoảng ngày",
-    "title": "Tạo lịch cho khoảng ngày",
+    "button": "Khoảng ngày",
+    "title": "Khoảng ngày để xem lịch",
+    "setHint": "Chọn khoảng ngày để xem — như “tuần” nhưng dài ngắn tuỳ ý.",
     "from": "Từ ngày",
     "to": "Đến ngày",
     "days": "{{count}} ngày",
-    "willCreate": "Sẽ tạo {{count}} mục",
-    "repeat": "Lặp lại khoảng này",
-    "repeatHint": "Gom các ngày liền nhau thành một chuỗi lặp — ví dụ mỗi tuần học 5 ngày liền, thay vì 5 mục rời.",
-    "runs": "Gồm {{count}} cụm liền nhau",
-    "timesHint": "Giờ áp dụng cho mọi ngày trong khoảng.",
+    "namePlaceholder": "Tên gợi nhớ (tuỳ chọn)",
+    "save": "Lưu",
+    "savedTitle": "Khoảng đã lưu",
+    "empty": "Chưa lưu khoảng nào",
+    "exit": "Thoát khung khoảng",
+    "delete": "Xoá khoảng khỏi danh sách",
+    "deleteHint": "Xoá khoảng chỉ bỏ lối tắt xem — sự kiện bên trong vẫn còn nguyên.",
     "invalidRange": "Ngày kết thúc phải sau ngày bắt đầu",
-    "noDays": "Không còn ngày nào sau khi bỏ cuối tuần",
-    "created": "Đã tạo lịch cho {{count}} ngày"
+    "savedToast": "Đã lưu khoảng {{range}}",
+    "deletedToast": "Đã xoá khoảng khỏi danh sách (sự kiện vẫn còn)"
   },
   "day": {
     "panelTitle": "Chi tiết ngày",

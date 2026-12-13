@@ -3,16 +3,24 @@
  * tìm kiếm, menu người dùng.
  */
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChevronIcon, MonthYearPicker } from '@/components/calendar/MonthYearPicker'
+import { RangeMenu } from '@/components/calendar/RangeMenu'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/Field'
 import { cn } from '@/lib/cn'
-import { formatCursorTitle, shiftCursor } from '@/lib/date'
+import {
+  formatCursorTitle,
+  formatRangeLabel,
+  fromDateString,
+  shiftCursor,
+  toDateString,
+} from '@/lib/date'
 import { useAuthStore } from '@/stores/authStore'
 import { useCalendarUi, type ViewMode } from '@/stores/calendarUiStore'
+import { useSavedRanges } from '@/stores/savedRangesStore'
 import type { Calendar } from '@/types'
 
 interface TopBarProps {
@@ -27,10 +35,23 @@ export function TopBar({ calendars }: TopBarProps) {
   const setLocale = useAuthStore((s) => s.setLocale)
   const logout = useAuthStore((s) => s.logout)
   const setSearchOpen = useCalendarUi((s) => s.setSearchOpen)
-  const openRangeDialog = useCalendarUi((s) => s.openRangeDialog)
+  const active = useSavedRanges((s) => s.active)
+  const shiftRange = useSavedRanges((s) => s.shift)
+  const moveRangeTo = useSavedRanges((s) => s.moveTo)
+  const deactivateRange = useSavedRanges((s) => s.deactivate)
 
   const weekStart = user?.week_start ?? 1
-  const title = formatCursorTitle(cursor, view, weekStart)
+  const inRange = view === 'range' && active !== null
+  // Chế độ xem thường (tháng/tuần/ngày) để tính bước dịch con trỏ.
+  const baseView: 'month' | 'week' | 'day' = view === 'range' ? 'day' : view
+
+  // Nhãn khoảng đang xem: ngày thật của mục đã lưu, hoặc cửa sổ đã dịch.
+  const rangeLabel = useMemo(() => {
+    if (!inRange) return ''
+    return formatRangeLabel(fromDateString(active.start), fromDateString(active.end))
+  }, [inRange, active])
+
+  const title = inRange ? rangeLabel : formatCursorTitle(cursor, baseView, weekStart)
 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
@@ -43,7 +64,9 @@ export function TopBar({ calendars }: TopBarProps) {
         <Button
           size="icon"
           variant="ghost"
-          onClick={() => setCursor(shiftCursor(cursor, view, -1))}
+          onClick={() =>
+            inRange ? shiftRange(-1) : setCursor(shiftCursor(cursor, baseView, -1))
+          }
           aria-label={t('calendar.previous')}
         >
           <ChevronIcon direction="left" />
@@ -65,13 +88,24 @@ export function TopBar({ calendars }: TopBarProps) {
         <Button
           size="icon"
           variant="ghost"
-          onClick={() => setCursor(shiftCursor(cursor, view, 1))}
+          onClick={() =>
+            inRange ? shiftRange(1) : setCursor(shiftCursor(cursor, baseView, 1))
+          }
           aria-label={t('calendar.next')}
         >
           <ChevronIcon direction="right" />
         </Button>
 
-        <Button size="sm" variant="secondary" onClick={goToday} className="ml-1">
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            // Đang xem theo khoảng: giữ nguyên độ dài, dời cửa sổ về hôm nay.
+            if (inRange) moveRangeTo(toDateString(new Date()))
+            else goToday()
+          }}
+          className="ml-1"
+        >
           {t('calendar.today')}
         </Button>
 
@@ -79,14 +113,19 @@ export function TopBar({ calendars }: TopBarProps) {
           open={pickerOpen}
           cursor={cursor}
           onClose={() => setPickerOpen(false)}
-          onPick={setCursor}
+          // Đang xem theo khoảng: nhảy tới tháng khác nhưng giữ nguyên độ dài.
+          onPick={(date) => (inRange ? moveRangeTo(toDateString(date)) : setCursor(date))}
         />
       </div>
 
       {/* Chế độ xem — ẩn trên mobile rất nhỏ để tiết kiệm chỗ */}
       <SegmentedControl<ViewMode>
         value={view}
-        onChange={setView}
+        onChange={(next) => {
+          // Rời khung khoảng bằng nút chọn chế độ xem thường.
+          if (next !== 'range') deactivateRange()
+          setView(next)
+        }}
         className="ml-auto hidden sm:inline-flex"
         options={[
           { value: 'month', label: t('calendar.viewMonth') },
@@ -168,39 +207,8 @@ export function TopBar({ calendars }: TopBarProps) {
         ) : null}
       </div>
 
-      {/* Tạo lịch cho khoảng ngày tuỳ ý (4 ngày, 5 ngày, 10 ngày…) */}
-      <Button
-        size="icon"
-        variant="ghost"
-        onClick={openRangeDialog}
-        aria-label={t('range.button')}
-        title={t('range.button')}
-      >
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <rect
-            x="1.75"
-            y="3.25"
-            width="12.5"
-            height="11"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          <path d="M1.75 6.75h12.5" stroke="currentColor" strokeWidth="1.4" />
-          <path
-            d="M4.5 1.75v3M11.5 1.75v3"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M5.25 9.5h2.5M5.25 11.75h5.5"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      </Button>
+      {/* Khung xem "khoảng ngày" tuỳ ý + danh sách khoảng đã lưu */}
+      <RangeMenu />
 
       {/* Tìm kiếm */}
       <Button

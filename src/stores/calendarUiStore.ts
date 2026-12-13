@@ -10,7 +10,14 @@ import { create } from 'zustand'
 import { fromDateString, toDateString } from '@/lib/date'
 import type { Calendar, DateString, Occurrence, RecurrenceScope } from '@/types'
 
-export type ViewMode = 'month' | 'week' | 'day'
+/**
+ * Chế độ xem đang hiển thị.
+ *
+ * `range` là khung "khoảng ngày" tuỳ chọn — như Tuần nhưng dài ngắn theo khoảng
+ * người dùng đã lưu (xem `savedRangesStore`). Nó chỉ đổi cửa sổ ngày được tải
+ * và cách vẽ, không đụng tới dữ liệu sự kiện.
+ */
+export type ViewMode = 'month' | 'week' | 'day' | 'range'
 
 /** Mức zoom timeline của khung Tuần / Ngày: 0 = trọn 24h, 1 = mặc định. */
 export type TimelineZoom = { week: number; day: number }
@@ -56,11 +63,6 @@ interface CalendarUiState {
   // Khoanh vùng nhiều ngày
   selection: { start: DateString; end: DateString } | null
   setSelection: (range: { start: DateString; end: DateString } | null) => void
-
-  /** Popup "Chọn khoảng ngày" — mở từ thanh công cụ, không cần kéo chuột. */
-  rangeDialogOpen: boolean
-  openRangeDialog: () => void
-  closeRangeDialog: () => void
 
   // Hỏi phạm vi khi sửa/xoá sự kiện lặp
   scopePrompt: {
@@ -173,11 +175,6 @@ export const useCalendarUi = create<CalendarUiState>((set, get) => ({
 
   selection: null,
   setSelection: (range) => set({ selection: range }),
-
-  rangeDialogOpen: false,
-  // Mở khoảng ngày thì đóng các popup khác để không chồng lớp.
-  openRangeDialog: () => set({ rangeDialogOpen: true, selectedDate: null, draft: null, selection: null }),
-  closeRangeDialog: () => set({ rangeDialogOpen: false }),
 
   scopePrompt: null,
   askScope: (action, occurrence) =>
