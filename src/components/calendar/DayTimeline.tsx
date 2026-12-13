@@ -12,8 +12,9 @@
 import { useMemo } from 'react'
 
 import { TimeGrid } from '@/components/calendar/TimeGrid'
+import { DayNoteButton } from '@/components/notes/DayNoteButton'
 import { fromDateString, weekdayLongLabel } from '@/lib/date'
-import type { Occurrence } from '@/types'
+import type { DayNote, Occurrence } from '@/types'
 
 interface DayTimelineProps {
   dateString: string
@@ -30,6 +31,10 @@ interface DayTimelineProps {
     targetDateString: string,
     startMinutes: number | null,
   ) => void
+  /** Ghi chú của ngày — hiện số ở tiêu đề. */
+  notes?: DayNote[]
+  /** Mở popup ghi chú của ngày. */
+  onOpenNotes?: () => void
   weekStart?: number
   className?: string
 }
@@ -42,6 +47,8 @@ export function DayTimeline({
   zoom,
   onZoomChange,
   onCopyEventTo,
+  notes,
+  onOpenNotes,
   weekStart = 1,
   className,
 }: DayTimelineProps) {
@@ -50,6 +57,7 @@ export function DayTimeline({
   // date.getDay(): CN=0. Đổi sang chỉ số của mảng thứ đã xoay theo tuần.
   const weekdayIndex = (dateObj.getDay() + 6) % 7
   const weekdayLabel = weekdayLongLabel(weekStart, weekdayIndex)
+  const noteCount = notes?.length ?? 0
 
   const columns = useMemo(
     () => [
@@ -57,18 +65,23 @@ export function DayTimeline({
         dateString,
         occurrences,
         header: (
-          <div className="flex flex-col items-center justify-center px-1 py-2 text-center">
-            <span className="text-micro font-semibold tracking-widest text-[var(--color-ink-faint)] uppercase">
-              {weekdayLabel}
-            </span>
-            <span className="tnum font-sans text-2xl leading-tight font-semibold text-[var(--color-ink)]">
-              {dayNumber}
-            </span>
+          <div className="flex items-center justify-center gap-2 px-1 py-2">
+            <div className="flex flex-col items-center text-center">
+              <span className="text-micro font-semibold tracking-widest text-[var(--color-ink-faint)] uppercase">
+                {weekdayLabel}
+              </span>
+              <span className="tnum font-sans text-2xl leading-tight font-semibold text-[var(--color-ink)]">
+                {dayNumber}
+              </span>
+            </div>
+            {onOpenNotes ? (
+              <DayNoteButton count={noteCount} onClick={onOpenNotes} className="self-start" />
+            ) : null}
           </div>
         ),
       },
     ],
-    [dateString, occurrences, weekdayLabel, dayNumber],
+    [dateString, occurrences, weekdayLabel, dayNumber, noteCount, onOpenNotes],
   )
 
   return (

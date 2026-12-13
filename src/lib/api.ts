@@ -17,6 +17,9 @@ import type {
   Calendar,
   CalendarPayload,
   ChecklistItem,
+  DayNote,
+  DayNoteCreatePayload,
+  DayNoteUpdatePayload,
   EventBulkPayload,
   EventCreatePayload,
   EventItem,
@@ -363,6 +366,29 @@ export const eventsApi = {
       params: { q, start, end },
     })
     return data.items
+  },
+}
+
+export const notesApi = {
+  async list(start: string, end: string): Promise<DayNote[]> {
+    const { data } = await http.get<{ items: DayNote[] }>('/notes', {
+      params: { start, end },
+    })
+    return data.items
+  },
+
+  async create(payload: DayNoteCreatePayload): Promise<DayNote> {
+    const { data } = await http.post<DayNote>('/notes', payload)
+    return data
+  },
+
+  async update(id: string, payload: DayNoteUpdatePayload): Promise<DayNote> {
+    const { data } = await http.patch<DayNote>(`/notes/${id}`, payload)
+    return data
+  },
+
+  async remove(id: string): Promise<void> {
+    await http.delete(`/notes/${id}`)
   },
 }
 

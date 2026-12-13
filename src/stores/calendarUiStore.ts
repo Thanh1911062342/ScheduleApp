@@ -52,6 +52,11 @@ interface CalendarUiState {
   openDay: (date: DateString) => void
   closeDay: () => void
 
+  // Popup ghi chú của một ngày (danh sách việc không cần lên lịch)
+  notesDate: DateString | null
+  openNotes: (date: DateString) => void
+  closeNotes: () => void
+
   // Popup tạo/sửa sự kiện
   draft: EventDraft | null
   openCreate: (date: DateString) => void
@@ -121,6 +126,10 @@ export const useCalendarUi = create<CalendarUiState>((set, get) => ({
   selectedDate: null,
   openDay: (date) => set({ selectedDate: date, draft: null }),
   closeDay: () => set({ selectedDate: null }),
+
+  notesDate: null,
+  openNotes: (date) => set({ notesDate: date }),
+  closeNotes: () => set({ notesDate: null }),
 
   draft: null,
   openCreate: (date) =>

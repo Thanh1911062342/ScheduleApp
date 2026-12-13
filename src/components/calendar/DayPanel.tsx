@@ -11,19 +11,22 @@
 import { useTranslation } from 'react-i18next'
 
 import { DayTimeline } from '@/components/calendar/DayTimeline'
+import { NoteList } from '@/components/notes/NoteList'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import { useCalendarUi } from '@/stores/calendarUiStore'
 import { useAuthStore } from '@/stores/authStore'
-import type { Occurrence } from '@/types'
+import type { DayNote, Occurrence } from '@/types'
 
 interface DayPanelProps {
   dateString: string
   occurrences: Occurrence[]
+  /** Ghi chú của ngày, lấy từ truy vấn cửa sổ ngày đang hiện. */
+  notes?: DayNote[]
   onClose: () => void
 }
 
-export function DayPanel({ dateString, occurrences, onClose }: DayPanelProps) {
+export function DayPanel({ dateString, occurrences, notes, onClose }: DayPanelProps) {
   const { t } = useTranslation()
   const openEdit = useCalendarUi((s) => s.openEdit)
   const openCreate = useCalendarUi((s) => s.openCreate)
@@ -60,6 +63,11 @@ export function DayPanel({ dateString, occurrences, onClose }: DayPanelProps) {
           </svg>
         </button>
       </header>
+
+      {/* Ghi chú của ngày — danh sách việc không cần lên lịch */}
+      <div className="max-h-[40%] shrink-0 overflow-y-auto border-b border-[var(--color-rule)] px-3 py-2">
+        <NoteList date={dateString} notes={notes} compact />
+      </div>
 
       <DayTimeline
         dateString={dateString}

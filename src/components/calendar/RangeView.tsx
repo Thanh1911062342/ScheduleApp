@@ -11,6 +11,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TimeGrid, type TimeGridColumn } from '@/components/calendar/TimeGrid'
+import { DayNoteButton } from '@/components/notes/DayNoteButton'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import {
@@ -21,7 +22,7 @@ import {
   weekdayShortFor,
 } from '@/lib/date'
 import { useCalendarUi } from '@/stores/calendarUiStore'
-import type { Occurrence } from '@/types'
+import type { DayNote, Occurrence } from '@/types'
 
 interface RangeViewProps {
   /** Ngày đầu của khoảng đang xem (con trỏ khi view = 'range'). */
@@ -30,9 +31,13 @@ interface RangeViewProps {
   dayCount: number
   weekStart: number
   occurrencesByDate: Map<string, Occurrence[]>
+  /** Ghi chú theo ngày — hiện số ở tiêu đề cột. */
+  notesByDate: Map<string, DayNote[]>
   onOpenDay: (date: string) => void
   onOpenEvent: (occurrence: Occurrence) => void
   onAddForDay: (date: string) => void
+  /** Mở popup ghi chú của một ngày. */
+  onOpenNotes: (date: string) => void
   onCreateRange?: (date: string, startMinutes: number, endMinutes: number) => void
   onCopyEventTo?: (
     occurrence: Occurrence,
@@ -46,9 +51,11 @@ export function RangeView({
   dayCount,
   weekStart,
   occurrencesByDate,
+  notesByDate,
   onOpenDay,
   onOpenEvent,
   onAddForDay,
+  onOpenNotes,
   onCreateRange,
   onCopyEventTo,
 }: RangeViewProps) {
@@ -80,34 +87,41 @@ export function RangeView({
           occurrences: occurrencesByDate.get(dateString) ?? [],
           isToday,
           header: (
-            <button
-              type="button"
-              onClick={() => onOpenDay(dateString)}
-              title={t('day.hintClick')}
-              className="flex w-full flex-col items-center gap-0.5 px-1 py-1.5 transition-colors hover:bg-[var(--color-paper-sunken)]"
-            >
-              <span
-                className={cn(
-                  'block text-[10px] font-medium tracking-[0.08em] uppercase',
-                  isToday ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-soft)]',
-                )}
+            <div className="flex w-full items-start">
+              <button
+                type="button"
+                onClick={() => onOpenDay(dateString)}
+                title={t('day.hintClick')}
+                className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1.5 transition-colors hover:bg-[var(--color-paper-sunken)]"
               >
-                {weekdayShortFor(day, weekStart)}
-              </span>
-              <span
-                className={cn(
-                  'tnum flex h-8 w-8 items-center justify-center rounded-full text-lg font-medium leading-none',
-                  isToday ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-ink)]',
-                )}
-              >
-                {day.getDate()}
-              </span>
-            </button>
+                <span
+                  className={cn(
+                    'block text-[10px] font-medium tracking-[0.08em] uppercase',
+                    isToday ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-soft)]',
+                  )}
+                >
+                  {weekdayShortFor(day, weekStart)}
+                </span>
+                <span
+                  className={cn(
+                    'tnum flex h-8 w-8 items-center justify-center rounded-full text-lg font-medium leading-none',
+                    isToday ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-ink)]',
+                  )}
+                >
+                  {day.getDate()}
+                </span>
+              </button>
+              <DayNoteButton
+                count={notesByDate.get(dateString)?.length ?? 0}
+                onClick={() => onOpenNotes(dateString)}
+                className="mt-1 mr-0.5"
+              />
+            </div>
           ),
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, occurrencesByDate, today, weekStart, onOpenDay, t],
+    [days, occurrencesByDate, notesByDate, today, weekStart, onOpenDay, onOpenNotes, t],
   )
 
   return (
@@ -154,9 +168,15 @@ export function RangeView({
                     {formatDayMonth(day)}
                   </span>
                 </button>
-                <Button size="sm" variant="ghost" onClick={() => onAddForDay(dateString)}>
-                  {t('common.add')}
-                </Button>
+                <div className="flex items-center gap-1">
+                  <DayNoteButton
+                    count={notesByDate.get(dateString)?.length ?? 0}
+                    onClick={() => onOpenNotes(dateString)}
+                  />
+                  <Button size="sm" variant="ghost" onClick={() => onAddForDay(dateString)}>
+                    {t('common.add')}
+                  </Button>
+                </div>
               </div>
 
               {items.length === 0 ? (

@@ -6,7 +6,7 @@
  * lưới tra ra ngày đang được trỏ tới.
  */
 
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/date'
@@ -26,6 +26,8 @@ export interface DayCellProps {
   isPressed: boolean
   /** Đang ghim làm điểm neo của vùng chọn. */
   isAnchor: boolean
+  /** Nút ghi chú đặt cạnh số ngày (số ghi chú của ngày). */
+  noteButton?: ReactNode
 }
 
 function DayCellImpl({
@@ -39,6 +41,7 @@ function DayCellImpl({
   isInSelection,
   isPressed,
   isAnchor,
+  noteButton,
 }: DayCellProps) {
   const visible = occurrences.slice(0, MAX_CHIPS)
   const overflow = occurrences.length - visible.length
@@ -58,7 +61,7 @@ function DayCellImpl({
         isPressed && 'animate-press',
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-1">
         <span
           className={cn(
             'tnum flex h-5 w-5 items-center justify-center rounded-full text-mini leading-none',
@@ -68,6 +71,7 @@ function DayCellImpl({
         >
           {dayNumber}
         </span>
+        {noteButton}
       </div>
 
       {/* PC và tablet: hiện chip chữ */}

@@ -19,6 +19,7 @@ import { SearchOverlay } from '@/components/calendar/SearchOverlay'
 import { TopBar } from '@/components/calendar/TopBar'
 import { WeekView } from '@/components/calendar/WeekView'
 import { EventForm } from '@/components/event/EventForm'
+import { DayNotesPopup } from '@/components/notes/DayNotesPopup'
 import { Button } from '@/components/ui/Button'
 import {
   countDaysBetween,
@@ -34,7 +35,7 @@ import {
 } from '@/lib/date'
 import { translateApiError } from '@/lib/errors'
 import { eventsApi } from '@/lib/api'
-import { useCalendars, useOccurrences, useOccurrencesByDate } from '@/lib/hooks'
+import { useCalendars, useNotes, useNotesByDate, useOccurrences, useOccurrencesByDate } from '@/lib/hooks'
 import { useAuthStore } from '@/stores/authStore'
 import { useCalendarUi } from '@/stores/calendarUiStore'
 import { useSavedRanges } from '@/stores/savedRangesStore'
@@ -58,10 +59,13 @@ export function CalendarPage() {
     view,
     hiddenCalendarIds,
     selectedDate,
+    notesDate,
     draft,
     selection,
     openDay,
     closeDay,
+    openNotes,
+    closeNotes,
     closeDraft,
     openEdit,
     openCreate,
@@ -134,6 +138,12 @@ export function CalendarPage() {
     dateWindow.start,
     dateWindow.end,
   )
+
+  // Ghi chú theo ngày — tải cùng cửa sổ ngày với sự kiện, để chấm số trên ô
+  // khớp đúng những gì người dùng đang nhìn. Ghi chú không thuộc lịch con nào
+  // nên không phụ thuộc danh sách lịch (kể cả khi chưa có lịch nào).
+  const notesQuery = useNotes(query.start, query.end)
+  const notesByDate = useNotesByDate(notesQuery.data)
 
   // Tắt panel ngày khi đổi chế độ xem, đổi tháng hay đổi khung khoảng.
   useEffect(() => {
@@ -272,9 +282,11 @@ export function CalendarPage() {
               hiddenCalendarIds={hiddenCalendarIds}
               selectedDate={selectedDate}
               selection={selection}
+              notesByDate={notesByDate}
               onLongPress={openCreate}
               onTap={openDay}
               onSelectRange={handleSelectRange}
+              onOpenNotes={openNotes}
             />
           ) : view === 'range' && activeRange ? (
             <RangeView
@@ -282,9 +294,11 @@ export function CalendarPage() {
               dayCount={rangeDayCount}
               weekStart={weekStart}
               occurrencesByDate={occurrencesByDate}
+              notesByDate={notesByDate}
               onOpenDay={openDay}
               onOpenEvent={openEdit}
               onAddForDay={openCreate}
+              onOpenNotes={openNotes}
               onCreateRange={openCreateRange}
               onCopyEventTo={handleCopyEventTo}
             />
@@ -293,9 +307,11 @@ export function CalendarPage() {
               cursor={cursor}
               weekStart={weekStart}
               occurrencesByDate={occurrencesByDate}
+              notesByDate={notesByDate}
               onOpenDay={openDay}
               onOpenEvent={openEdit}
               onAddForDay={openCreate}
+              onOpenNotes={openNotes}
               onCreateRange={openCreateRange}
               onCopyEventTo={handleCopyEventTo}
             />
@@ -303,8 +319,10 @@ export function CalendarPage() {
             <DayView
               cursor={cursor}
               occurrencesByDate={occurrencesByDate}
+              notesByDate={notesByDate}
               onOpenEvent={openEdit}
               onAddForDay={openCreate}
+              onOpenNotes={openNotes}
               onCreateRange={openCreateRange}
               onCopyEventTo={handleCopyEventTo}
             />
@@ -315,6 +333,7 @@ export function CalendarPage() {
           <DayPanel
             dateString={selectedDate}
             occurrences={selectedOccurrences}
+            notes={notesQuery.isSuccess ? notesByDate.get(selectedDate) ?? [] : undefined}
             onClose={closeDay}
           />
         ) : null}
@@ -334,6 +353,15 @@ export function CalendarPage() {
           }}
           calendars={calendars}
           onClose={() => setSelection(null)}
+        />
+      ) : null}
+
+      {/* Popup ghi chú của một ngày (danh sách việc không cần lên lịch) */}
+      {notesDate ? (
+        <DayNotesPopup
+          date={notesDate}
+          notes={notesQuery.isSuccess ? notesByDate.get(notesDate) ?? [] : undefined}
+          onClose={closeNotes}
         />
       ) : null}
 

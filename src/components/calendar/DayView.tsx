@@ -9,13 +9,17 @@ import { DayTimeline } from '@/components/calendar/DayTimeline'
 import { toDateString } from '@/lib/date'
 import { useAuthStore } from '@/stores/authStore'
 import { useCalendarUi } from '@/stores/calendarUiStore'
-import type { Occurrence } from '@/types'
+import type { DayNote, Occurrence } from '@/types'
 
 interface DayViewProps {
   cursor: Date
   occurrencesByDate: Map<string, Occurrence[]>
+  /** Ghi chú theo ngày — hiện số ở tiêu đề. */
+  notesByDate: Map<string, DayNote[]>
   onOpenEvent: (occurrence: Occurrence) => void
   onAddForDay: (date: string) => void
+  /** Mở popup ghi chú của một ngày. */
+  onOpenNotes: (date: string) => void
   /** Mở form tạo lịch cho khoảng giờ đã bấm/kéo trên timeline. */
   onCreateRange?: (date: string, startMinutes: number, endMinutes: number) => void
   /** Ctrl + chuột phải kéo khối sự kiện tới ngày/giờ khác -> sao chép. */
@@ -29,12 +33,15 @@ interface DayViewProps {
 export function DayView({
   cursor,
   occurrencesByDate,
+  notesByDate,
   onOpenEvent,
+  onOpenNotes,
   onCreateRange,
   onCopyEventTo,
 }: DayViewProps) {
   const dateString = toDateString(cursor)
   const items = occurrencesByDate.get(dateString) ?? []
+  const notes = notesByDate.get(dateString) ?? []
   const weekStart = useAuthStore((s) => s.user?.week_start ?? 1)
   const zoom = useCalendarUi((s) => s.timelineZoom.day)
   const setTimelineZoom = useCalendarUi((s) => s.setTimelineZoom)
@@ -51,6 +58,8 @@ export function DayView({
         zoom={zoom}
         onZoomChange={(z) => setTimelineZoom('day', z)}
         onCopyEventTo={onCopyEventTo}
+        notes={notes}
+        onOpenNotes={() => onOpenNotes(dateString)}
         weekStart={weekStart}
         className="min-h-0 w-full max-w-2xl border-x border-[var(--color-rule)]"
       />

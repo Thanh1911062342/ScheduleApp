@@ -192,6 +192,19 @@
     "timelineHint": "Bấm hoặc kéo chọn khoảng giờ để thêm lịch",
     "copyDragHint": "Ctrl + giữ chuột phải và kéo sang ngày/giờ khác để sao chép"
   },
+  "notes": {
+    "title": "Ghi chú",
+    "panelTitle": "Ghi chú trong ngày",
+    "hint": "Việc không cần lên lịch — gạch đầu dòng thôi, không giờ, không lặp.",
+    "empty": "Chưa có ghi chú nào",
+    "progress": "{{done}}/{{total}} xong",
+    "addPlaceholder": "Thêm việc cần làm…",
+    "button": "Ghi chú của ngày",
+    "hintClick": "Xem ghi chú của ngày",
+    "edit": "Sửa ghi chú",
+    "editHint": "Bấm để sửa",
+    "delete": "Xoá ghi chú"
+  },
   "search": {
     "title": "Tìm kiếm",
     "placeholder": "Tìm theo tên, ghi chú, địa điểm…",

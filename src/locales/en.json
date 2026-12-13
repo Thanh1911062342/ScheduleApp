@@ -192,6 +192,19 @@
     "timelineHint": "Click or drag a time range to add an event",
     "copyDragHint": "Ctrl + right-click and drag to another day/time to copy"
   },
+  "notes": {
+    "title": "Notes",
+    "panelTitle": "Notes for this day",
+    "hint": "Things that don't need a schedule — just a bullet list, no time, no repeat.",
+    "empty": "No notes yet",
+    "progress": "{{done}}/{{total}} done",
+    "addPlaceholder": "Add a to-do…",
+    "button": "Notes for this day",
+    "hintClick": "View this day's notes",
+    "edit": "Edit note",
+    "editHint": "Click to edit",
+    "delete": "Delete note"
+  },
   "search": {
     "title": "Search",
     "placeholder": "Search title, notes, location…",

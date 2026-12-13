@@ -197,3 +197,27 @@ export interface CalendarPayload {
   name: string
   color?: string
 }
+
+/**
+ * Ghi chú theo ngày — danh sách việc KHÔNG cần lên lịch.
+ *
+ * Khác `EventItem`: không có giờ, không lặp, không hiện trên lưới giờ; chỉ gắn
+ * với một ngày (`note_date`) và một thứ tự trong ngày (`position`).
+ */
+export interface DayNote {
+  id: string
+  note_date: DateString
+  content: string
+  is_done: boolean
+  position: number
+}
+
+export interface DayNoteCreatePayload {
+  note_date: DateString
+  content: string
+}
+
+export interface DayNoteUpdatePayload {
+  content?: string
+  is_done?: boolean
+}

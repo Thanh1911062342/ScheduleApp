@@ -9,10 +9,11 @@
 import { useTranslation } from 'react-i18next'
 
 import { DayCell } from '@/components/calendar/DayCell'
+import { DayNoteButton } from '@/components/notes/DayNoteButton'
 import { cn } from '@/lib/cn'
 import { monthGridDays, toDateString, weekdayLabels } from '@/lib/date'
 import { useGridGesture } from '@/lib/useGridGesture'
-import type { Occurrence } from '@/types'
+import type { DayNote, Occurrence } from '@/types'
 
 interface MonthGridProps {
   cursor: Date
@@ -23,9 +24,13 @@ interface MonthGridProps {
   selectedDate: string | null
   /** Vùng đã khoanh (đang chờ mở popup tạo hàng loạt). */
   selection: { start: string; end: string } | null
+  /** Ghi chú theo ngày — chỉ dùng để hiện số ở tiêu đề ô. */
+  notesByDate: Map<string, DayNote[]>
   onLongPress: (date: string) => void
   onTap: (date: string) => void
   onSelectRange: (start: string, end: string) => void
+  /** Mở popup ghi chú của một ngày. */
+  onOpenNotes: (date: string) => void
 }
 
 export function MonthGrid({
@@ -35,9 +40,11 @@ export function MonthGrid({
   hiddenCalendarIds,
   selectedDate,
   selection,
+  notesByDate,
   onLongPress,
   onTap,
   onSelectRange,
+  onOpenNotes,
 }: MonthGridProps) {
   const { t } = useTranslation()
   const days = monthGridDays(cursor, weekStart)
@@ -98,6 +105,12 @@ export function MonthGrid({
               isInSelection={inSelection}
               isPressed={state.pressedDate === dateString}
               isAnchor={state.anchorDate === dateString && state.phase === 'selecting'}
+              noteButton={
+                <DayNoteButton
+                  count={notesByDate.get(dateString)?.length ?? 0}
+                  onClick={() => onOpenNotes(dateString)}
+                />
+              }
             />
           )
         })}

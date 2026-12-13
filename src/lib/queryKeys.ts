@@ -29,6 +29,10 @@ export const calendarQueryKeys = {
   deleted: () => ['events', 'deleted'] as const,
   monthUsage: () => ['events', 'months'] as const,
   search: (q: string) => ['search', q] as const,
+
+  /** Toàn bộ truy vấn ghi chú — invalidate theo prefix `['notes']`. */
+  notesAll: ['notes'] as const,
+  notes: (start: DateString, end: DateString) => ['notes', start, end] as const,
 }
 
 export const userQueryKeys = {

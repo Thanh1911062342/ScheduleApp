@@ -14,6 +14,7 @@ import {
   calendarsApi,
   checklistApi,
   eventsApi,
+  notesApi,
   type OccurrenceQuery,
 } from '@/lib/api'
 import { toDateString } from '@/lib/date'
@@ -21,6 +22,9 @@ import type {
   Calendar,
   CalendarPayload,
   ChecklistItem,
+  DayNote,
+  DayNoteCreatePayload,
+  DayNoteUpdatePayload,
   EventBulkPayload,
   EventCreatePayload,
   EventUpdatePayload,
@@ -304,6 +308,74 @@ export function useDeleteChecklistItem() {
     mutationFn: (itemId: string) => checklistApi.remove(itemId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
+// --- Ghi chú theo ngày --------------------------------------------------------
+
+/** Ghi chú trong khoảng ngày đang tải — dùng cho chấm báo trên lưới lịch. */
+export function useNotes(start: string, end: string, enabled = true) {
+  return useQuery({
+    queryKey: calendarQueryKeys.notes(start, end),
+    queryFn: () => notesApi.list(start, end),
+    enabled: enabled && Boolean(start && end),
+  })
+}
+
+/**
+ * Gom ghi chú theo ngày để tra cứu O(1) khi render ô lịch.
+ *
+ * Khác occurrence: ghi chú chỉ thuộc ĐÚNG một ngày, không trải theo khoảng.
+ */
+export function useNotesByDate(notes: DayNote[] | undefined) {
+  return useMemo(() => {
+    const map = new Map<string, DayNote[]>()
+    for (const note of notes ?? []) {
+      const list = map.get(note.note_date) ?? []
+      list.push(note)
+      map.set(note.note_date, list)
+    }
+    return map
+  }, [notes])
+}
+
+/** Ghi chú của một ngày, sắp theo thứ tự đã lưu. */
+export function useDayNotes(date: string | null, enabled = true) {
+  const query = useNotes(date ?? '', date ?? '', enabled && Boolean(date))
+  return {
+    notes: query.data ?? [],
+    isLoading: query.isLoading,
+  }
+}
+
+export function useCreateNote() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: DayNoteCreatePayload) => notesApi.create(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: calendarQueryKeys.notesAll })
+    },
+  })
+}
+
+export function useUpdateNote() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: DayNoteUpdatePayload }) =>
+      notesApi.update(id, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: calendarQueryKeys.notesAll })
+    },
+  })
+}
+
+export function useDeleteNote() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => notesApi.remove(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: calendarQueryKeys.notesAll })
     },
   })
 }
